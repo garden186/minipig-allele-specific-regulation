@@ -42,7 +42,6 @@ def construct_sequences(locus, ref):
 
 def score_sites(backend, engine, locus, sequences):
     names = list(sequences)
-    values = {}
     rows = []
     for i in range(0,len(names),4):
         batch = names[i:i+4]
@@ -55,6 +54,5 @@ def score_sites(backend, engine, locus, sequences):
             for channel in channels:
                 for j,name in enumerate(batch):
                     value = float(pred[channel][j,index])
-                    values[name,site,channel] = value
                     rows.append(dict(sequence=name,site=site,pos1=pos,channel=channel,score=value))
     return rows

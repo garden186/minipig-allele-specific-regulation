@@ -22,7 +22,7 @@ def difference(a,b):
                 a_start=n+1,a_end=len(a)-m,b_start=n+1,b_end=len(b)-m)
 
 def align(a,b,match=3,mismatch=-2,gap_open=-8,gap_extend=-1):
-    """Global affine alignment. Returns one deterministic optimum; sensitivities below."""
+    """Return one optimal global alignment with affine gap penalties and its residue mapping and score."""
     n,m=len(a),len(b);neg=-10**9
     scores=[[[neg]*(m+1) for _ in range(n+1)] for _ in range(3)]
     trace=[[[0]*(m+1) for _ in range(n+1)] for _ in range(3)]

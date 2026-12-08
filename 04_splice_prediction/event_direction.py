@@ -25,7 +25,7 @@ def number(x): return float(x) if x not in ('', None) else None
 def med(x): return median(x) if x else ''
 
 def prediction(rows, event):
- """Keep all site signs; opposing directional sites are never largest-vote resolved."""
+ """Classify opposing effects at path-specific sites as conflicting at each threshold."""
  by={r[0]:r for r in rows}; directional=[]; shared=[]; missing=[]
  for s in event['sites']:
   r=by.get(s['name'])

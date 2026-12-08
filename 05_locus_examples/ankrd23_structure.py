@@ -85,13 +85,13 @@ def medoid(ms,pp):
 
 
 def colabfold_command(input_path, outdir, seed, model_data, executable="colabfold_batch"):
- """Identical prediction arguments to v0.1.x (only the input A3M differs)."""
+ """Build the ColabFold command for one input alignment and random seed."""
  return [str(executable),str(input_path),str(outdir),'--model-type','alphafold2_ptm','--data',str(model_data),
          '--num-models','5','--model-order','1,2,3,4,5','--random-seed',str(seed),'--num-seeds','1','--num-recycle','6',
          '--recycle-early-stop-tolerance','0','--max-msa','256:512','--num-relax','0','--rank','plddt','--stop-at-score','100','--sort-queries-by','none']
 
 def project_sequence(seq,keep):
- # insertions are attached to the following retained column; insertions attached to deleted columns are dropped (v0.1.x rule)
+ # Keep insertions if the next alignment column is kept. Trailing insertions follow the final column.
  col=0;pending='';out=[]
  for c in seq:
   if c.islower() or c=='.':pending+=c;continue

@@ -54,11 +54,10 @@ def figure3a_points(model, whole_counts):
 
 
 def rank_models(event, event_table, predictions, animals):
-    """Supply the recovered event and candidate tables as string-valued DataFrames (as in pandas read_csv(dtype=str))."""
+    """Rank SNP partitions using event and candidate tables read with pandas read_csv(dtype=str)."""
     EV, ev, pr, ANIMALS = event, event_table.copy(), predictions.copy(), list(animals)
-    CHECKS = []
     def check(n, ok):
-        assert ok, n; CHECKS.append(n)
+        assert ok, n
     VARS = sorted(ev.variant.unique(), key=lambda v: int(v.split(":")[1]))
     GT = ev.groupby(["variant", "animal"]).genotype.first()
     GTc = ev.groupby(["variant", "animal"]).gt.first()
@@ -121,15 +120,15 @@ def rank_models(event, event_table, predictions, animals):
         rows.append(dict(animal=a, tissue=tis, type=tref[0], inclusion=int(k.ri), skipping=int(k.rs), kind="HAP_TAGGED", sig=k.sig, q=k.q, block=k.block))
         rows.append(dict(animal=a, tissue=tis, type=talt[0], inclusion=int(k.ai), skipping=int(k.ass), kind="HAP_TAGGED", sig=k.sig, q=k.q, block=k.block))
     HI = pd.DataFrame(rows); HI["pct"] = 100 * HI.inclusion / (HI.inclusion + HI.skipping)
-    # name types by level (median haplotype-tagged inclusion across tissues with k > 0): H, then L / L1, L2...
+    # Order fine haplotypes by median inclusion across tissues with a significant event.
     SIGT = sorted(ev[ev.event_significant == "1"].tissue.unique())
     lev = HI[HI.tissue.isin(SIGT)].groupby("type").pct.median().reindex(range(len(TYPES)))
     order = list(lev.sort_values(ascending=False).index)
+    # Assign letter IDs by decreasing copy count, breaking ties by the allele sequence.
     copies = {t: sum((DIP[a][0] == t) + (DIP[a][1] == t) for a in ANIMALS) for t in range(len(TYPES))}
     first_pos = {t: tuple(TYPES[t][v] or "N" for v in VARS) for t in range(len(TYPES))}
     NAME = {t: "abcdefghij"[j] for j, t in enumerate(sorted(range(len(TYPES)), key=lambda t: (-copies[t], first_pos[t])))}
     HI["hap"] = HI.type.map(NAME)
-    DIPN = {a: "/".join(sorted([NAME[t] for t in DIP[a]], key=lambda x: (x != "H", x))) for a in ANIMALS}
     # contrasts = heterozygous libraries with a testable block
     C = HI[HI.kind == "HAP_TAGGED"].pivot_table(index=["animal", "tissue", "sig", "q"], columns="hap", values="pct").reset_index()
     # ================= layer 2 + model search: a SNP is a one-SNP haplotype model; SNP sets of size 1..3 define haplotype classes
@@ -196,7 +195,7 @@ def rank_models(event, event_table, predictions, animals):
     M["score"] = M.sig_explained - M.sig_contradicted - M.sig_not_split
     M["key"] = M.cls.apply(lambda c: tuple(sorted(c.items())))
     M = M.sort_values(["score", "k", "n_classes", "bulk_agree_frac", "ns_split"], ascending=[False, True, True, False, True]).drop_duplicates("key")
-    # displayed model = forward selection: best single SNP group, then add groups while the explained count rises
+    # Start with the best single SNP group and add a group only if it improves the model score.
     # (ties: more RNA-phased SNPs in the added group, then all-fragment agreement, then fewer non-significant contrasts split)
     nph = {i: sum(phased_libs.get(v, 0) > 0 for v in by_part[parts[i]]) for i in range(len(parts))}
     def rank_key(r): return (r["score"], sum(nph[i] for i in r["combo"]), r["bulk_agree_frac"] if r["bulk_agree_frac"] == r["bulk_agree_frac"] else -1, -r["ns_split"])
@@ -216,7 +215,6 @@ def rank_models(event, event_table, predictions, animals):
     best = pd.Series(cur)
     N_TIED = int(((M.score == best.score) & (M.k == best.k)).sum())
     NSIG = sum(c["sig"] for c in CT)
-    check("best model explains every significant contrast it splits without contradiction" if best.sig_contradicted == 0 else "best model recorded", True)
     # final haplotype classes = best model; name classes by level (H highest, then L.. with L1 lowest)
     cls = best.cls
     lev_all = HT.assign(c=HT.hap.map(cls))[HT.tissue.isin(SIGT)].groupby("c").pct.median().sort_values(ascending=False)

@@ -65,7 +65,7 @@ fit_or <- function(y,n,canonical=TRUE) {
   out$nb_dispersion[informative]<-expand(fit$dispersion)
   out$deviance[informative]<-expand(fit$deviance)
   if(!is.null(fit$iter)) out$iterations[informative]<-expand(fit$iter)
-  # Preserve fitted probabilities for diagnostic reconstruction, not effect redefinition.
+  # Compare the interaction reconstructed from fitted means with the unshrunk coefficient.
   mu<-fit$fitted.values
   fitted_logit<-log(mu[,me,drop=FALSE])-log(mu[,un,drop=FALSE])
   ratio<-sapply(seq_len(n),function(i) {

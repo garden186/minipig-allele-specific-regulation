@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 import hashlib, json
 
 MATCH = {0, 7, 8}

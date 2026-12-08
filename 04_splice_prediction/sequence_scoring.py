@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import os, warnings
+import os
 from pathlib import Path
 
 def chrom(x): x=str(x); return x[3:] if x.startswith('chr') else x
@@ -47,12 +47,11 @@ def splice_site(exon, kind, strand, name):
 PANGOLIN_TISSUES=('heart','liver','brain','testis')
 
 def model_groups(engine, w):
-    """Official layouts. Pangolin v2 (current upstream): final.{1..3}.{0,2,4,6}.3.v2, official scoring reads
-    channel [1,4,7,10][tissue] only; the other channels of v2 weights are not used upstream and are not exported."""
+    """Group SpliceAI weights or Pangolin v2 weights and their tissue-specific output channels."""
     if engine=='spliceai':
         return 'spliceai_5_hdf5',[dict(labels={'acceptor':1,'donor':2},weights=[w/f'spliceai{x}.h5' for x in range(1,6)])]
     v2=[w/f'final.{j}.{2*t}.3.v2' for t in range(4) for j in range(1,4)]
-    if not all(x.is_file() for x in v2):raise ValueError('Pangolin v2 weights (final.{1..3}.{0,2,4,6}.3.v2) not found; other layouts are not supported in v0.1.1')
+    if not all(x.is_file() for x in v2):raise ValueError('Pangolin v2 weights (final.{1..3}.{0,2,4,6}.3.v2) not found')
     return 'pangolin_v2_3_per_tissue_official_channels',[dict(labels={name+'_probability':3*t+1},weights=[w/f'final.{j}.{2*t}.3.v2' for j in range(1,4)]) for t,name in enumerate(PANGOLIN_TISSUES)]
 
 class Backend:
