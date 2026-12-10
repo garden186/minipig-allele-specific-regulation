@@ -1,11 +1,35 @@
 #!/usr/bin/env bash
-# Reproduce the missense ASE tables, exon coverage and figure panels.
 set -euo pipefail
+
+usage() {
+    printf '%s\n' 'Usage: bash run_missense.sh samples.tsv tracks.tsv parts.tsv.gz genes.gtf.gz cds.fa.gz peptides.fa.gz outdir
+
+Use Sscrofa11.1 Ensembl 115 references, Python 3.10+, matplotlib 3.7+ and samtools with view --fetch-pairs.
+Tab-delimited inputs have headers. Paths may be absolute or relative to the manifest that lists them.
+
+samples.tsv   animal markers tests  (one row per animal, e.g. 0235)
+markers       chrom pos ref alt block first  (1-based position, native block ID, genomic H1 base)
+tests         gene part block tissue a b sig  (H1/H2 fragment counts and original 0/1 ASE call)
+tracks.tsv    library gene read_group alignment markers source_parts  (one row per library and gene)
+parts.tsv.gz  part_id gene_ids  (strand-specific exonic parts, semicolon-separated gene IDs)
+
+Use the RNA-filtered native markers and include nonsignificant ASE tests. For coverage, supply
+the indexed BAM, its RG tag, all eligible markers on the chromosome and the TPM-positive
+source part IDs separated by semicolons. Use the rephased markers for animal 0349.
+
+The launcher prints the PID, log and status paths. Use tail -f <log> to follow the run and
+cat <status> to see the stage. COMPLETE means the tables, coverage tracks and panels are finished.'
+}
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+    usage
+    exit 0
+fi
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 if [[ ${1:-} != --worker ]]; then
     if [[ $# != 7 ]]; then
-        echo "Usage: bash $0 samples.tsv tracks.tsv parts.tsv.gz genes.gtf.gz cds.fa.gz peptides.fa.gz outdir" >&2
+        usage >&2
         exit 2
     fi
     mkdir -p "$7"

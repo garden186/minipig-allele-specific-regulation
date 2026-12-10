@@ -44,8 +44,13 @@ def phase_markers(path, chrom, anchors):
         raise ValueError("Focal ALT alleles must lie on the same native haplotype")
     block, alt_on_h1 = phases.pop()
     # A quality-passing observation from any other block prevents assignment.
-    markers = {pos - 1: ((first, alt if first == ref else ref) if bid == block else None)
-               for pos, (bid, ref, alt, first) in sites.items()}
+    markers = {}
+    for pos, (marker_block, ref, alt, h1) in sites.items():
+        if marker_block == block:
+            h2 = alt if h1 == ref else ref
+            markers[pos - 1] = (h1, h2)
+        else:
+            markers[pos - 1] = None
     return markers, alt_on_h1
 
 

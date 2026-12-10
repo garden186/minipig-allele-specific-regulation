@@ -37,8 +37,8 @@ def panel_libraries(rows, sites, tissues):
             if site != sites[0] and observed != counts[tissue]:
                 raise ValueError("Linked SDR39U1 sites have different oriented counts")
             counts[tissue] = observed
-    if len(sites) == 1:
-        lung, fat = (counts[t] for t in tissues)
+    if counts.keys() == {"Lung", "Backfat"}:
+        lung, fat = counts["Lung"], counts["Backfat"]
         animals = {a for a in lung.keys() & fat.keys()
                    if min(sum(lung[a]), sum(fat[a])) >= 30
                    and lung[a][0] > lung[a][1] and fat[a][0] < fat[a][1]}
