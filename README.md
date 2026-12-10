@@ -18,6 +18,13 @@
 - [expression_groups.py](03_ase_across_tissues/expression_groups.py) — Classify tissue-shared and tissue-dependent ASE from allelic fractions at the selected exonic parts.
 - [pig_gtex.py](03_ase_across_tissues/pig_gtex.py) — Compare ASE recurrence with PigGTEx ASE and eGene status using tissue- and depth-stratified Mantel–Haenszel odds ratios.
 
+## ASE at missense variants
+
+- [missense_annotation.py](03_ase_across_tissues/missense_annotation.py) — Predict amino acid substitutions in Ensembl 115 transcripts after checking CDS phase and reference peptide sequence.
+- [missense_ase.py](03_ase_across_tissues/missense_ase.py) — Orient exonic-part counts to each variant's REF and ALT alleles. Count animals with significant ASE in the same direction within a tissue (Fig. 1F and Table S4).
+- [missense_coverage.py](05_locus_examples/missense_coverage.py) — Count paired RNA fragments by haplotype across the SDR39U1 and SULT1A3 exons (Fig. 1G–H).
+- [missense_panels.py](03_ase_across_tissues/missense_panels.py) — Plot variant recurrence and per-animal coverage alongside the coding sequences. See [inputs and commands](03_ase_across_tissues/missense_inputs.md) to reproduce the panels and table.
+
 ## Splice variant prediction
 
 - [sequence_scoring.py](04_splice_prediction/sequence_scoring.py) — Score reference and alternate sequences with SpliceAI and Pangolin and calculate changes in splice-site scores.
